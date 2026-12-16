@@ -64,11 +64,17 @@
 </head>
 <body>
   <div class="toolbar">
+    <label for="printer-select" data-i18n="printer_label">Printer:</label>
+    <select id="printer-select"></select>
+    <button id="btn-scan" type="button" data-i18n="scan_printers">Scan printers</button>
+    <span class="spacer"></span>
+    <span id="counter"></span>
+  </div>
+
+  <div class="toolbar">
     <button id="btn-all" type="button" data-i18n="select_all">Select all</button>
     <button id="btn-reload" type="button" data-i18n="reload">Reload</button>
     <span class="hint" data-i18n="hint">Click: one · Ctrl: toggle · Shift: range</span>
-    <span class="spacer"></span>
-    <span id="counter"></span>
   </div>
 
   <div id="list" role="listbox" aria-multiselectable="true"></div>
@@ -93,7 +99,9 @@
 
 <script>
   const CATALOG = __CATALOG__;
-  const lang = __LANG__;
+  const hostLang = __LANG__;
+  const browserLang = (navigator.language || "en").slice(0, 2).toLowerCase();
+  const lang = hostLang || (CATALOG[browserLang] ? browserLang : "en");
   const localStrings = CATALOG[lang] || CATALOG.en;
 
   function T(key, fallback, ...args) {
@@ -118,11 +126,14 @@
     }
   }
 
+  let printers = [];
+  let activePrinterId = "";
   let files = [];
   let selected = new Set();
   let anchorIndex = null;
   let pendingTargets = [];
 
+  const printerSelect = document.getElementById("printer-select");
   const listEl = document.getElementById("list");
   const counterEl = document.getElementById("counter");
   const statusEl = document.getElementById("status");
@@ -132,9 +143,21 @@
   const headlineEl = document.getElementById("confirm-headline");
   const linesEl = document.getElementById("confirm-lines");
 
+  function renderPrinters() {
+    printerSelect.innerHTML = "";
+    printers.forEach((p) => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = `${p.name} (${p.ip})`;
+      if (p.id === activePrinterId) opt.selected = true;
+      printerSelect.appendChild(opt);
+    });
+    printerSelect.disabled = printers.length === 0;
+  }
+
   function updateControls() {
     counterEl.textContent = T("counter", "%s of %s selected", selected.size, files.length);
-    saveBtn.disabled = selected.size === 0;
+    saveBtn.disabled = selected.size === 0 || !activePrinterId;
     const allSelected = files.length > 0 && selected.size === files.length;
     allBtn.textContent = allSelected
       ? T("deselect_all", "Deselect all")
@@ -190,6 +213,17 @@
     return { headline: ask, lines: names };
   }
 
+  printerSelect.addEventListener("change", () => {
+    activePrinterId = printerSelect.value;
+    statusEl.textContent = T("reloading", "Reloading list from printer...");
+    orca.postMessage({ type: "load", printer_id: activePrinterId });
+  });
+
+  document.getElementById("btn-scan").addEventListener("click", () => {
+    statusEl.textContent = T("scanning", "Scanning network for printers...");
+    orca.postMessage({ type: "scan", printer_id: activePrinterId });
+  });
+
   allBtn.addEventListener("click", () => {
     selected = files.length > 0 && selected.size === files.length
       ? new Set()
@@ -200,7 +234,7 @@
 
   document.getElementById("btn-reload").addEventListener("click", () => {
     statusEl.textContent = T("reloading", "Reloading list from printer...");
-    orca.postMessage({ type: "load" });
+    orca.postMessage({ type: "load", printer_id: activePrinterId });
   });
 
   document.getElementById("btn-cancel").addEventListener("click", () => {
@@ -234,10 +268,15 @@
     dialogEl.close();
     statusEl.textContent = T("applying", "Applying to %s file(s)...", targets.length);
     saveBtn.disabled = true;
-    orca.postMessage({ type: "save", files: targets });
+    orca.postMessage({ type: "save", printer_id: activePrinterId, files: targets });
   });
 
   orca.onMessage((msg) => {
+    if (Array.isArray(msg.printers)) {
+      printers = msg.printers;
+      activePrinterId = msg.active_printer_id || (printers[0] ? printers[0].id : "");
+      renderPrinters();
+    }
     if (msg.type === "files") {
       files = msg.files || [];
       selected.clear();

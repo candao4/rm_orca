@@ -9,8 +9,7 @@
   "installed_version": "0.2.0",
   "permissions": {
     "events": [
-      "Socket:socket.__new__",
-      "FsReadWrite:open"
+      "Socket:socket.__new__"
     ],
     "fs_read": [],
     "fs_readwrite": [],

@@ -1,5 +1,8 @@
 {
   "es": {
+    "printer_label": "Impresora:",
+    "scan_printers": "Buscar impresoras",
+    "scanning": "Buscando impresoras en la red...",
     "select_all": "Seleccionar todos",
     "deselect_all": "Deseleccionar todos",
     "reload": "Recargar",
@@ -18,6 +21,7 @@
     "more_few": "y %s más",
     "confirm_delete": "Eliminar",
     "no_printer": "No se encontró ninguna Centauri Carbon 1 por UDP (puerto 3000).",
+    "printers_found": "%s impresora(s) disponible(s).",
     "no_selection": "No hay archivos seleccionados.",
     "listed": "%s archivo(s) en %s (%s).",
     "dry_run": "Simulación en %s: se borrarían %s archivo(s).",
@@ -25,6 +29,9 @@
     "error": "Error: %s"
   },
   "en": {
+    "printer_label": "Printer:",
+    "scan_printers": "Scan printers",
+    "scanning": "Scanning network for printers...",
     "select_all": "Select all",
     "deselect_all": "Deselect all",
     "reload": "Reload",
@@ -43,6 +50,7 @@
     "more_few": "and %s more",
     "confirm_delete": "Delete",
     "no_printer": "No Centauri Carbon 1 found via UDP (port 3000).",
+    "printers_found": "%s printer(s) available.",
     "no_selection": "No files selected.",
     "listed": "%s file(s) in %s (%s).",
     "dry_run": "Dry run on %s: %s file(s) would be deleted.",
