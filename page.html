@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="__LANG_ATTR__">
+<head>
+<meta charset="utf-8" />
+<style>
+  body {
+    margin: 0;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100vh;
+    box-sizing: border-box;
+  }
+  .toolbar, .footer, .dialog-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .spacer { flex: 1; }
+  .hint { color: var(--orca-muted); }
+  #list {
+    flex: 1;
+    overflow-y: auto;
+    border: 1px solid var(--orca-border);
+    user-select: none;
+  }
+  .row {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--orca-border);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row:last-child { border-bottom: none; }
+  .row.selected {
+    background: var(--orca-accent);
+    color: var(--orca-accent-fg);
+  }
+  dialog {
+    border: 1px solid var(--orca-border);
+    background: var(--orca-bg);
+    color: var(--orca-fg);
+    max-width: 440px;
+    width: 90%;
+    padding: 16px;
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  #confirm-lines {
+    margin: 10px 0 14px;
+    padding: 0;
+    list-style: none;
+    color: var(--orca-muted);
+  }
+  #confirm-lines li {
+    padding: 2px 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="btn-all" type="button" data-i18n="select_all">Select all</button>
+    <button id="btn-reload" type="button" data-i18n="reload">Reload</button>
+    <span class="hint" data-i18n="hint">Click: one · Ctrl: toggle · Shift: range</span>
+    <span class="spacer"></span>
+    <span id="counter"></span>
+  </div>
+
+  <div id="list" role="listbox" aria-multiselectable="true"></div>
+
+  <div class="footer">
+    <span id="status" data-i18n="loading">Loading files...</span>
+    <span class="spacer"></span>
+    <button id="btn-cancel" type="button" data-i18n="cancel">Cancel</button>
+    <button id="btn-save" type="button" data-i18n="accept" disabled>Accept</button>
+  </div>
+
+  <dialog id="confirm-dialog">
+    <h3 id="confirm-title" data-i18n="confirm_title">Confirm deletion</h3>
+    <p id="confirm-headline"></p>
+    <ul id="confirm-lines"></ul>
+    <div class="dialog-actions">
+      <span class="spacer"></span>
+      <button id="confirm-no" type="button" data-i18n="cancel">Cancel</button>
+      <button id="confirm-yes" type="button" data-i18n="confirm_delete">Delete</button>
+    </div>
+  </dialog>
+
+<script>
+  const CATALOG = __CATALOG__;
+  const lang = __LANG__;
+  const localStrings = CATALOG[lang] || CATALOG.en;
+
+  function T(key, fallback, ...args) {
+    let text = localStrings[key] ?? CATALOG.en[key] ?? fallback ?? key;
+    for (const arg of args) {
+      text = text.replace("%s", String(arg));
+    }
+    return text;
+  }
+
+  function TranslatePage() {
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      el.textContent = T(key, el.textContent);
+    });
+    for (const attr of ["title", "placeholder", "aria-label"]) {
+      const dataAttr = "data-i18n-" + attr;
+      document.querySelectorAll("[" + dataAttr + "]").forEach((el) => {
+        const key = el.getAttribute(dataAttr);
+        el.setAttribute(attr, T(key, el.getAttribute(attr) || ""));
+      });
+    }
+  }
+
+  let files = [];
+  let selected = new Set();
+  let anchorIndex = null;
+  let pendingTargets = [];
+
+  const listEl = document.getElementById("list");
+  const counterEl = document.getElementById("counter");
+  const statusEl = document.getElementById("status");
+  const saveBtn = document.getElementById("btn-save");
+  const allBtn = document.getElementById("btn-all");
+  const dialogEl = document.getElementById("confirm-dialog");
+  const headlineEl = document.getElementById("confirm-headline");
+  const linesEl = document.getElementById("confirm-lines");
+
+  function updateControls() {
+    counterEl.textContent = T("counter", "%s of %s selected", selected.size, files.length);
+    saveBtn.disabled = selected.size === 0;
+    const allSelected = files.length > 0 && selected.size === files.length;
+    allBtn.textContent = allSelected
+      ? T("deselect_all", "Deselect all")
+      : T("select_all", "Select all");
+  }
+
+  function render() {
+    listEl.innerHTML = "";
+    files.forEach((fullPath, idx) => {
+      const row = document.createElement("div");
+      row.className = "row" + (selected.has(idx) ? " selected" : "");
+      row.textContent = fullPath.split("/").pop() || fullPath;
+      row.title = fullPath;
+      row.addEventListener("click", (ev) => handleRowClick(idx, ev));
+      listEl.appendChild(row);
+    });
+    updateControls();
+  }
+
+  function handleRowClick(idx, ev) {
+    if (ev.shiftKey && anchorIndex !== null) {
+      const start = Math.min(anchorIndex, idx);
+      const end = Math.max(anchorIndex, idx);
+      if (!ev.ctrlKey && !ev.metaKey) selected.clear();
+      for (let i = start; i <= end; i += 1) selected.add(i);
+    } else if (ev.ctrlKey || ev.metaKey) {
+      if (selected.has(idx)) selected.delete(idx);
+      else selected.add(idx);
+      anchorIndex = idx;
+    } else {
+      selected = new Set([idx]);
+      anchorIndex = idx;
+    }
+    render();
+  }
+
+  function buildConfirmation(targets, totalCount) {
+    const names = targets.map((p) => p.split("/").pop() || p);
+    const count = names.length;
+    const ask = T("confirm_some", "Do you want to delete the selected files?");
+    if (totalCount > 0 && count === totalCount) {
+      return {
+        headline: T("confirm_all", "All history files will be deleted. Do you want to continue?"),
+        lines: [],
+      };
+    }
+    if (count > 10) {
+      return { headline: ask, lines: [...names.slice(0, 3), T("more_ten", "and %s more files", count - 3)] };
+    }
+    if (count >= 5) {
+      return { headline: ask, lines: [...names.slice(0, 2), T("more_few", "and %s more", count - 2)] };
+    }
+    return { headline: ask, lines: names };
+  }
+
+  allBtn.addEventListener("click", () => {
+    selected = files.length > 0 && selected.size === files.length
+      ? new Set()
+      : new Set(files.map((_, idx) => idx));
+    anchorIndex = files.length > 0 ? 0 : null;
+    render();
+  });
+
+  document.getElementById("btn-reload").addEventListener("click", () => {
+    statusEl.textContent = T("reloading", "Reloading list from printer...");
+    orca.postMessage({ type: "load" });
+  });
+
+  document.getElementById("btn-cancel").addEventListener("click", () => {
+    selected.clear();
+    anchorIndex = null;
+    render();
+    statusEl.textContent = T("cancelled", "Changes cancelled.");
+  });
+
+  saveBtn.addEventListener("click", () => {
+    pendingTargets = [...selected].sort((a, b) => a - b).map((idx) => files[idx]);
+    const summary = buildConfirmation(pendingTargets, files.length);
+    headlineEl.textContent = summary.headline;
+    linesEl.innerHTML = "";
+    summary.lines.forEach((line) => {
+      const li = document.createElement("li");
+      li.textContent = line;
+      linesEl.appendChild(li);
+    });
+    dialogEl.showModal();
+  });
+
+  document.getElementById("confirm-no").addEventListener("click", () => {
+    pendingTargets = [];
+    dialogEl.close();
+  });
+
+  document.getElementById("confirm-yes").addEventListener("click", () => {
+    const targets = pendingTargets;
+    pendingTargets = [];
+    dialogEl.close();
+    statusEl.textContent = T("applying", "Applying to %s file(s)...", targets.length);
+    saveBtn.disabled = true;
+    orca.postMessage({ type: "save", files: targets });
+  });
+
+  orca.onMessage((msg) => {
+    if (msg.type === "files") {
+      files = msg.files || [];
+      selected.clear();
+      anchorIndex = null;
+      statusEl.textContent = msg.status || "";
+      render();
+    } else if (msg.type === "status") {
+      statusEl.textContent = msg.status || "";
+      updateControls();
+    }
+  });
+
+  TranslatePage();
+  updateControls();
+  orca.postMessage({ type: "load" });
+</script>
+</body>
+</html>
