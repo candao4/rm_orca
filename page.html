@@ -5,12 +5,63 @@
 <style>
   body {
     margin: 0;
-    padding: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100vh;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 0 8px;
+  }
+  .hero-icon {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--orca-border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--orca-accent);
+    flex-shrink: 0;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .hero-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--orca-muted);
+  }
+  .info-box {
+    border: 1px solid var(--orca-border);
+    border-left: 3px solid var(--orca-accent);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .info-box strong {
+    display: block;
+    margin-bottom: 3px;
+  }
+  .info-box p {
+    margin: 0;
+    color: var(--orca-muted);
+  }
+  .controls {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    height: 100vh;
-    box-sizing: border-box;
+    margin-bottom: 4px;
   }
   .toolbar, .footer, .dialog-actions {
     display: flex;
@@ -18,16 +69,31 @@
     gap: 8px;
     flex-wrap: wrap;
   }
+  #printer-select {
+    min-width: 240px;
+  }
+  #scan-progress {
+    width: 100%;
+    height: 6px;
+    accent-color: var(--orca-accent);
+  }
+  #scan-progress[hidden] {
+    display: none;
+  }
   .spacer { flex: 1; }
-  .hint { color: var(--orca-muted); }
+  .hint { color: var(--orca-muted); font-size: 12px; }
   #list {
     flex: 1;
     overflow-y: auto;
     border: 1px solid var(--orca-border);
+    border-radius: 6px;
     user-select: none;
   }
   .row {
-    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
     border-bottom: 1px solid var(--orca-border);
     cursor: pointer;
     white-space: nowrap;
@@ -35,12 +101,21 @@
     text-overflow: ellipsis;
   }
   .row:last-child { border-bottom: none; }
+  .row-check {
+    pointer-events: none;
+    margin: 0;
+  }
+  .row-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .row.selected {
     background: var(--orca-accent);
     color: var(--orca-accent-fg);
   }
   dialog {
     border: 1px solid var(--orca-border);
+    border-radius: 8px;
     background: var(--orca-bg);
     color: var(--orca-fg);
     max-width: 440px;
@@ -63,37 +138,64 @@
 </style>
 </head>
 <body>
-  <div class="toolbar">
-    <label for="printer-select" data-i18n="printer_label">Printer:</label>
-    <select id="printer-select"></select>
-    <button id="btn-scan" type="button" data-i18n="scan_printers">Scan printers</button>
-    <span class="spacer"></span>
-    <span id="counter"></span>
-  </div>
+  <header class="hero">
+    <div class="hero-icon" aria-hidden="true">
+      <svg xmlns="http://w3.org" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18" />
+        <path d="M8 6V4h8v2" />
+        <path d="M6 6l1 14h10l1-14" />
+        <path d="M10 11v5" />
+        <path d="M14 11v5" />
+      </svg>
+    </div>
+    <div>
+      <h1 data-i18n="app_title"></h1>
+      <p class="hero-sub" data-i18n="app_subtitle"></p>
+    </div>
+  </header>
 
-  <div class="toolbar">
-    <button id="btn-all" type="button" data-i18n="select_all">Select all</button>
-    <button id="btn-reload" type="button" data-i18n="reload">Reload</button>
-    <span class="hint" data-i18n="hint">Click: one · Ctrl: toggle · Shift: range</span>
+  <section class="info-box">
+    <strong data-i18n="intro_title"></strong>
+    <p data-i18n="intro_body"></p>
+  </section>
+
+  <div class="controls">
+    <div class="toolbar">
+      <label for="printer-select" data-i18n="printer_label"></label>
+      <select id="printer-select">
+        <option value="" disabled selected data-i18n="printer_placeholder"></option>
+      </select>
+      <button id="btn-scan" type="button" data-i18n="scan_printers"></button>
+      <span class="spacer"></span>
+      <span id="counter"></span>
+    </div>
+
+    <progress id="scan-progress" max="100" value="0" hidden></progress>
+
+    <div class="toolbar">
+      <button id="btn-all" type="button" data-i18n="select_all"></button>
+      <button id="btn-reload" type="button" data-i18n="reload"></button>
+      <span class="hint" data-i18n="hint"></span>
+    </div>
   </div>
 
   <div id="list" role="listbox" aria-multiselectable="true"></div>
 
   <div class="footer">
-    <span id="status" data-i18n="loading">Loading files...</span>
+    <span id="status" data-i18n="loading"></span>
     <span class="spacer"></span>
-    <button id="btn-cancel" type="button" data-i18n="cancel">Cancel</button>
-    <button id="btn-save" type="button" data-i18n="accept" disabled>Accept</button>
+    <button id="btn-cancel" type="button" data-i18n="cancel"></button>
+    <button id="btn-save" type="button" data-i18n="accept" disabled></button>
   </div>
 
   <dialog id="confirm-dialog">
-    <h3 id="confirm-title" data-i18n="confirm_title">Confirm deletion</h3>
+    <h3 id="confirm-title" data-i18n="confirm_title"></h3>
     <p id="confirm-headline"></p>
     <ul id="confirm-lines"></ul>
     <div class="dialog-actions">
       <span class="spacer"></span>
-      <button id="confirm-no" type="button" data-i18n="cancel">Cancel</button>
-      <button id="confirm-yes" type="button" data-i18n="confirm_delete">Delete</button>
+      <button id="confirm-no" type="button" data-i18n="cancel"></button>
+      <button id="confirm-yes" type="button" data-i18n="confirm_delete"></button>
     </div>
   </dialog>
 
@@ -104,8 +206,8 @@
   const lang = hostLang || (CATALOG[browserLang] ? browserLang : "en");
   const localStrings = CATALOG[lang] || CATALOG.en;
 
-  function T(key, fallback, ...args) {
-    let text = localStrings[key] ?? CATALOG.en[key] ?? fallback ?? key;
+  function T(key, ...args) {
+    let text = localStrings[key] ?? CATALOG.en[key] ?? key;
     for (const arg of args) {
       text = text.replace("%s", String(arg));
     }
@@ -115,13 +217,13 @@
   function TranslatePage() {
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
-      el.textContent = T(key, el.textContent);
+      el.textContent = T(key);
     });
     for (const attr of ["title", "placeholder", "aria-label"]) {
       const dataAttr = "data-i18n-" + attr;
       document.querySelectorAll("[" + dataAttr + "]").forEach((el) => {
         const key = el.getAttribute(dataAttr);
-        el.setAttribute(attr, T(key, el.getAttribute(attr) || ""));
+        el.setAttribute(attr, T(key));
       });
     }
   }
@@ -132,8 +234,11 @@
   let selected = new Set();
   let anchorIndex = null;
   let pendingTargets = [];
+  let scanTimer = null;
 
   const printerSelect = document.getElementById("printer-select");
+  const scanBtn = document.getElementById("btn-scan");
+  const scanProgress = document.getElementById("scan-progress");
   const listEl = document.getElementById("list");
   const counterEl = document.getElementById("counter");
   const statusEl = document.getElementById("status");
@@ -143,8 +248,35 @@
   const headlineEl = document.getElementById("confirm-headline");
   const linesEl = document.getElementById("confirm-lines");
 
+  function startScanProgress(durationMs = 2600) {
+    stopScanProgress();
+    const started = Date.now();
+    scanProgress.value = 5;
+    scanProgress.hidden = false;
+    scanTimer = window.setInterval(() => {
+      const pct = Math.min(95, Math.round(((Date.now() - started) / durationMs) * 95));
+      scanProgress.value = pct;
+    }, 80);
+  }
+
+  function stopScanProgress() {
+    if (scanTimer !== null) {
+      window.clearInterval(scanTimer);
+      scanTimer = null;
+    }
+    scanProgress.hidden = true;
+    scanProgress.value = 0;
+  }
+
   function renderPrinters() {
     printerSelect.innerHTML = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.disabled = true;
+    placeholder.textContent = T("printer_placeholder");
+    placeholder.selected = !activePrinterId;
+    printerSelect.appendChild(placeholder);
+
     printers.forEach((p) => {
       const opt = document.createElement("option");
       opt.value = p.id;
@@ -156,21 +288,34 @@
   }
 
   function updateControls() {
-    counterEl.textContent = T("counter", "%s of %s selected", selected.size, files.length);
+    counterEl.textContent = T("counter", selected.size, files.length);
     saveBtn.disabled = selected.size === 0 || !activePrinterId;
     const allSelected = files.length > 0 && selected.size === files.length;
-    allBtn.textContent = allSelected
-      ? T("deselect_all", "Deselect all")
-      : T("select_all", "Select all");
+    allBtn.textContent = allSelected ? T("deselect_all") : T("select_all");
   }
 
   function render() {
     listEl.innerHTML = "";
     files.forEach((fullPath, idx) => {
+      const isSelected = selected.has(idx);
       const row = document.createElement("div");
-      row.className = "row" + (selected.has(idx) ? " selected" : "");
-      row.textContent = fullPath.split("/").pop() || fullPath;
+      row.className = "row" + (isSelected ? " selected" : "");
+      row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", String(isSelected));
       row.title = fullPath;
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.className = "row-check";
+      check.checked = isSelected;
+      check.tabIndex = -1;
+
+      const label = document.createElement("span");
+      label.className = "row-name";
+      label.textContent = fullPath.split("/").pop() || fullPath;
+
+      row.appendChild(check);
+      row.appendChild(label);
       row.addEventListener("click", (ev) => handleRowClick(idx, ev));
       listEl.appendChild(row);
     });
@@ -181,46 +326,54 @@
     if (ev.shiftKey && anchorIndex !== null) {
       const start = Math.min(anchorIndex, idx);
       const end = Math.max(anchorIndex, idx);
-      if (!ev.ctrlKey && !ev.metaKey) selected.clear();
-      for (let i = start; i <= end; i += 1) selected.add(i);
-    } else if (ev.ctrlKey || ev.metaKey) {
-      if (selected.has(idx)) selected.delete(idx);
-      else selected.add(idx);
-      anchorIndex = idx;
+      for (let i = start; i <= end; i += 1) {
+        selected.add(i);
+      }
     } else {
-      selected = new Set([idx]);
+      if (selected.has(idx)) {
+        selected.delete(idx);
+      } else {
+        selected.add(idx);
+      }
       anchorIndex = idx;
     }
     render();
   }
-
   function buildConfirmation(targets, totalCount) {
     const names = targets.map((p) => p.split("/").pop() || p);
     const count = names.length;
-    const ask = T("confirm_some", "Do you want to delete the selected files?");
+    const ask = T("confirm_some");
     if (totalCount > 0 && count === totalCount) {
       return {
-        headline: T("confirm_all", "All history files will be deleted. Do you want to continue?"),
+        headline: T("confirm_all"),
         lines: [],
       };
     }
     if (count > 10) {
-      return { headline: ask, lines: [...names.slice(0, 3), T("more_ten", "and %s more files", count - 3)] };
+      return {
+        headline: ask,
+        lines: [...names.slice(0, 3), T("more_ten", count - 3)],
+      };
     }
     if (count >= 5) {
-      return { headline: ask, lines: [...names.slice(0, 2), T("more_few", "and %s more", count - 2)] };
+      return {
+        headline: ask,
+        lines: [...names.slice(0, 2), T("more_few", count - 2)],
+      };
     }
     return { headline: ask, lines: names };
   }
 
   printerSelect.addEventListener("change", () => {
     activePrinterId = printerSelect.value;
-    statusEl.textContent = T("reloading", "Reloading list from printer...");
+    statusEl.textContent = T("reloading");
     orca.postMessage({ type: "load", printer_id: activePrinterId });
   });
 
-  document.getElementById("btn-scan").addEventListener("click", () => {
-    statusEl.textContent = T("scanning", "Scanning network for printers...");
+  scanBtn.addEventListener("click", () => {
+    scanBtn.disabled = true;
+    startScanProgress(2600);
+    statusEl.textContent = T("scanning");
     orca.postMessage({ type: "scan", printer_id: activePrinterId });
   });
 
@@ -233,7 +386,7 @@
   });
 
   document.getElementById("btn-reload").addEventListener("click", () => {
-    statusEl.textContent = T("reloading", "Reloading list from printer...");
+    statusEl.textContent = T("reloading");
     orca.postMessage({ type: "load", printer_id: activePrinterId });
   });
 
@@ -241,7 +394,7 @@
     selected.clear();
     anchorIndex = null;
     render();
-    statusEl.textContent = T("cancelled", "Changes cancelled.");
+    statusEl.textContent = T("cancelled");
   });
 
   saveBtn.addEventListener("click", () => {
@@ -266,12 +419,14 @@
     const targets = pendingTargets;
     pendingTargets = [];
     dialogEl.close();
-    statusEl.textContent = T("applying", "Applying to %s file(s)...", targets.length);
+    statusEl.textContent = T("applying", targets.length);
     saveBtn.disabled = true;
     orca.postMessage({ type: "save", printer_id: activePrinterId, files: targets });
   });
 
   orca.onMessage((msg) => {
+    scanBtn.disabled = false;
+    stopScanProgress();
     if (Array.isArray(msg.printers)) {
       printers = msg.printers;
       activePrinterId = msg.active_printer_id || (printers[0] ? printers[0].id : "");
@@ -290,6 +445,7 @@
   });
 
   TranslatePage();
+  renderPrinters();
   updateControls();
   orca.postMessage({ type: "load" });
 </script>

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "18441b180103147000001c0000000000",
+    "ip": "192.168.1.238",
+    "name": "Centauri Carbon"
+  },
+  {
+    "id": "cc1-sim-01",
+    "ip": "127.0.0.1",
+    "name": "CC1 Taller A"
+  },
+  {
+    "id": "cc1-sim-02",
+    "ip": "127.0.0.2",
+    "name": "CC1 Taller B"
+  },
+  {
+    "id": "cc1-sim-03",
+    "ip": "127.0.0.3",
+    "name": "CC1 Cabina ASA"
+  },
+  {
+    "id": "cc1-otra-red",
+    "ip": "127.0.1.10",
+    "name": "CC1 Nave 2 (otra red)"
+  }
+]

@@ -25,7 +25,7 @@ import orca
 
 PRINTER_IP = ""  # Opcional: fuerza IP si solo usas una máquina fija
 STORAGE_ROOT = "/local"
-DRY_RUN: bool = True  # Cámbialo a False cuando confirmes el borrado real
+DRY_RUN: bool = False  # Cámbialo a False cuando confirmes el borrado real
 
 BASE_DIR = Path(__file__).resolve().parent
 PRINTERS_CACHE = BASE_DIR / "printers.json"
@@ -244,11 +244,10 @@ def delete_cc1_files(
 
 class RmOrcaPage(orca.pages.PagesPluginCapabilityBase):
     def get_name(self) -> str:
-        return "RM Orca CC1"
+        return "rm elegoo Centauri Carbon 1 history"
 
     def get_icon(self) -> str:
-        icon = BASE_DIR / "icon.svg"
-        return str(icon) if icon.is_file() else ""
+        return "note.svg"
 
     def get_ui(self) -> str:
         return build_page_html()
