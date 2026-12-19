@@ -5,10 +5,10 @@
 # ]
 #
 # [tool.orcaslicer.plugin]
-# name = "RM Orca"
-# description = "Limpia archivos e historial en Elegoo Centauri Carbon 1 (SDCP)."
+# name = "rm history"
+# description = "A plugin to clean up and organize your printer's history. Compatible only with the Elegoo Centauri Carbon 1 (SDCP)."
 # author = "Candao4"
-# version = "0.4.0"
+# version = "0.5.0"
 # ///
 
 import json
@@ -242,19 +242,50 @@ def delete_cc1_files(
         return tr(lang, "deleted", ip, ok_count, len(failed)), remaining, printers, mainboard_id
 
 
-class RmOrcaPage(orca.pages.PagesPluginCapabilityBase):
+class RmOrcaScript(orca.script.ScriptPluginCapabilityBase):
+    def __init__(self) -> None:
+        super().__init__()
+        self._win: Any = None
+
     def get_name(self) -> str:
-        return "rm elegoo Centauri Carbon 1 history"
+        return "Elegoo CC1 history"
 
-    def get_icon(self) -> str:
-        return "note.svg"
+    def execute(self) -> orca.ExecutionResult:
+        if self._win is not None:
+            try:
+                if self._win.is_open():
+                    return orca.ExecutionResult.success("Ventana ya abierta.")
+            except AttributeError:
+                self._win = None
 
-    def get_ui(self) -> str:
-        return build_page_html()
+        self._win = orca.host.ui.create_window(
+            html=build_page_html(),
+            title="Elegoo CC1 history",
+            on_message=self._on_message,
+            on_close=self._on_close,
+        )
+        return orca.ExecutionResult.success()
 
-    def on_message(self, data: dict[str, Any]) -> None:
-        msg_type = data.get("type")
-        printer_id = str(data.get("printer_id") or "")
+    def _on_close(self, *_args: Any) -> None:
+        self._win = None
+
+    def _post(self, payload: dict[str, Any]) -> None:
+        if self._win is not None:
+            self._win.post(payload)
+
+    def _on_message(self, message: Any) -> None:
+        if isinstance(message, (bytes, bytearray)):
+            message = message.decode("utf-8", "replace")
+        if isinstance(message, str):
+            try:
+                message = json.loads(message)
+            except json.JSONDecodeError:
+                return
+        if not isinstance(message, dict):
+            return
+
+        msg_type = message.get("type")
+        printer_id = str(message.get("printer_id") or "")
         lang = get_ui_lang() or "en"
         try:
             if msg_type in {"load", "scan"}:
@@ -263,7 +294,7 @@ class RmOrcaPage(orca.pages.PagesPluginCapabilityBase):
                     printer_id=printer_id,
                     force_scan=(msg_type == "scan"),
                 )
-                self.post_message(
+                self._post(
                     {
                         "type": "files",
                         "files": files,
@@ -273,14 +304,14 @@ class RmOrcaPage(orca.pages.PagesPluginCapabilityBase):
                     }
                 )
             elif msg_type == "save":
-                chosen = [str(item) for item in data.get("files", [])]
+                chosen = [str(item) for item in message.get("files", [])]
                 status, remaining, printers, active_id = delete_cc1_files(
                     chosen, lang, printer_id=printer_id
                 )
                 if DRY_RUN:
-                    self.post_message({"type": "status", "status": status})
+                    self._post({"type": "status", "status": status})
                 else:
-                    self.post_message(
+                    self._post(
                         {
                             "type": "files",
                             "files": remaining,
@@ -289,8 +320,11 @@ class RmOrcaPage(orca.pages.PagesPluginCapabilityBase):
                             "active_printer_id": active_id,
                         }
                     )
+            elif msg_type == "close" and self._win is not None:
+                self._win.close()
+                self._win = None
         except (OSError, TimeoutError, json.JSONDecodeError, WebSocketException) as exc:
-            self.post_message({"type": "status", "status": tr(lang, "error", exc)})
+            self._post({"type": "status", "status": tr(lang, "error", exc)})
 
 
 @orca.plugin
@@ -300,5 +334,4 @@ class RmOrcaPlugin(orca.base):
             fs_readwrite=[str(PRINTERS_CACHE)],
             network_socket=["('255.255.255.255', 3000)"],
         )
-
-        orca.register_capability(RmOrcaPage)
+        orca.register_capability(RmOrcaScript)
