@@ -49,13 +49,20 @@
 
 ---
 
-## Keywords
+## Installation / Instalación
 
-OrcaSlicer plugin, Elegoo Centauri Carbon, Elegoo Centauri Carbon 1, auto-detect printer, multiple printers, delete files, wipe memory, remove gcode, clean storage, SDCP, 3D printing, borrar archivos Elegoo Centauri Carbon, vaciar memoria impresora 3D.
+Install **`rm_orca`** directly from **OrcaCloud** inside OrcaSlicer:
 
+1. Open **OrcaSlicer** (v2.4.0 or newer).
+2. Go to **Plugins** > **Browse plugins** (OrcaCloud).
+3. Search for **`rm_orca`**.
+4. Click **Install** and restart OrcaSlicer if prompted.
+
+*(Español: Abre **OrcaSlicer**, ve a **Plugins > Browse plugins**, busca **`rm_orca`** y pulsa en **Install**).*
 
 ---
 
 ## Keywords
 
+OrcaSlicer plugin, Elegoo Centauri Carbon, Elegoo Centauri Carbon 1, auto-detect printer, multiple printers, delete files, wipe memory, remove gcode, clean storage, SDCP, 3D printing, borrar archivos Elegoo Centauri Carbon, vaciar memoria impresora 3D.
 OrcaSlicer plugin, Elegoo Centauri Carbon, Elegoo Centauri Carbon 1, delete files, remove gcode, clean storage, SDCP, 3D printing, borrar archivos Elegoo Centauri Carbon, limpiar memoria impresora 3D.
