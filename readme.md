@@ -1,3 +1,6 @@
+<img width="200" height="200" alt="Icon" src="https://github.com/user-attachments/assets/65159b40-4327-40e9-9ca9-bb2248ad38f3" />
+<img width="200" height="200" alt="Icon2" src="https://github.com/user-attachments/assets/c9abbe2b-e7dc-4811-90b3-5f19aad0910b" />
+
 # rm_orca — OrcaSlicer Plugin to Delete Files on Elegoo Centauri Carbon 1
 
 **rm_orca** is an **OrcaSlicer plugin** designed to easily manage and **delete files** (G-code and local storage files) on the **Elegoo Centauri Carbon 1** 3D printer over your local network using the Elegoo SDCP protocol.
