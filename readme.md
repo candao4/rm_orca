@@ -3,18 +3,19 @@
 
 # rm_orca — OrcaSlicer Plugin to Delete Files on Elegoo Centauri Carbon 1
 
-**rm_orca** is an **OrcaSlicer plugin** designed to easily manage and **delete files** (G-code and local storage files) on the **Elegoo Centauri Carbon 1** 3D printer over your local network using the Elegoo SDCP protocol.
+**rm_orca** is an **OrcaSlicer plugin** designed to automatically discover your **Elegoo Centauri Carbon 1** 3D printers on the local network and **delete files** (selected G-codes or the entire onboard memory) using the Elegoo SDCP protocol.
 
-*(Español: **rm_orca** es un **plugin de OrcaSlicer** creado para gestionar y **borrar archivos** de la memoria interna de la impresora 3D **Elegoo Centauri Carbon 1** directamente desde el laminador).*
+*(Español: **rm_orca** es un **plugin de OrcaSlicer** creado para detectar automáticamente tus impresoras 3D **Elegoo Centauri Carbon 1** en la red local y **borrar archivos** seleccionados o vaciar por completo su memoria interna).*
 
 ---
 
 ## Features / Características
 
-* **Remote File Deletion:** Delete printed or unwanted G-code files directly from the printer's onboard storage without using the touchscreen.
-* **Batch Cleanup:** Quickly free up internal memory on your Elegoo Centauri Carbon 1.
-* **OrcaSlicer Integration:** Works natively as a plugin inside OrcaSlicer via OrcaCloud.
-* **SDCP Protocol Support:** Communicates directly with Elegoo's network interface over local Wi-Fi/LAN.
+* **Automatic Network Discovery:** Automatically scans and detects your Elegoo Centauri Carbon 1 printers on your local Wi-Fi/LAN without needing to enter IP addresses manually.
+* **Multi-Printer Support:** Manage and switch between multiple Elegoo Centauri Carbon 1 printers from the same interface.
+* **Selective Deletion:** Browse the internal storage and select specific G-code files you want to remove.
+* **Wipe All Memory:** Delete the entire contents of the printer's onboard storage with a single action to free up space quickly.
+* **OrcaSlicer Integration:** Works natively inside OrcaSlicer via OrcaCloud.
 
 ---
 
@@ -34,17 +35,24 @@
 
 ## Usage / Uso
 
-1. Make sure your **Elegoo Centauri Carbon 1** is powered on and connected to the same local network as your computer.
+1. Ensure your **Elegoo Centauri Carbon 1** printer(s) are powered on and connected to the same local network as your computer.
 2. Open the **`rm_orca`** plugin from the OrcaSlicer menu.
-3. Enter your printer's **IP address** (if not detected automatically).
-4. Select the files you want to remove from the internal storage and confirm deletion.
+3. Choose your printer from the automatically detected list.
+4. Select the specific files you want to delete, or choose the option to **delete all files** from the internal memory.
 
 ---
 
 ## Compatibility / Compatibilidad
 
 * **Slicer:** OrcaSlicer (Plugin system / OrcaCloud)
-* **3D Printer:** Elegoo Centauri Carbon 1 (SDCP compatible firmware)
+* **3D Printers:** Elegoo Centauri Carbon 1 (single or multiple units on the same network)
+
+---
+
+## Keywords
+
+OrcaSlicer plugin, Elegoo Centauri Carbon, Elegoo Centauri Carbon 1, auto-detect printer, multiple printers, delete files, wipe memory, remove gcode, clean storage, SDCP, 3D printing, borrar archivos Elegoo Centauri Carbon, vaciar memoria impresora 3D.
+
 
 ---
 
