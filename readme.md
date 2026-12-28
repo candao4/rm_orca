@@ -1,5 +1,12 @@
-<img width="200" height="200" alt="Icon" src="https://github.com/user-attachments/assets/65159b40-4327-40e9-9ca9-bb2248ad38f3" />
-<img width="200" height="200" alt="Icon2" src="https://github.com/user-attachments/assets/c9abbe2b-e7dc-4811-90b3-5f19aad0910b" />
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/c2778857-d296-4e7d-bd1d-35267fecdcbb" alt="Icon" width="180" height="180" />
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+   <img src="https://github.com/user-attachments/assets/04233f0d-4713-4278-8d58-c842f35f54f9" alt="Icon2" width="180" height="180" />
+  <br />
+  <b>rm_orca Plugin</b>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <b>Elegoo Centauri Carbon 1</b>
+</p>
 
 # rm_orca — OrcaSlicer Plugin to Delete Files on Elegoo Centauri Carbon 1
 
